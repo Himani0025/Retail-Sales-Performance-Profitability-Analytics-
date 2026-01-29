@@ -94,7 +94,7 @@ This project helps stakeholders:
 ## How to Reproduce This Project
 1. Download the dataset from Kaggle or from the link I shared above
 2. Import it into MySQL Workbench
-3. Run the SQL queries provided in the **SQL Queries** folder
+3. Run the SQL queries provided in the **SQL-Queries** folder
 4. Connect MySQL to Power BI
 5. Recreate dashboards using the provided logic
 
