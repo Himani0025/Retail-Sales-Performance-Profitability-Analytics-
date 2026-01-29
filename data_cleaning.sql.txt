@@ -1,0 +1,85 @@
+create database retail_project;
+use retail_project;
+
+create table orders(
+invoice_no varchar(50),
+stock_code varchar(70),
+description text,
+quantity int,
+invoice_date varchar(50),
+unit_price decimal(10,2),
+customer_id varchar(50),
+country varchar(50)
+);
+
+select count(*) from orders;
+select * from orders limit 5;
+
+-- create a new column revenue
+
+alter table orders
+add column revenue double;
+
+-- filling that column revenue
+
+set SQL_SAFE_UPDATES = 0;    ## enable safe updates because update function works with where clause without where it through error
+
+update orders
+set revenue = quantity * unit_price;
+
+SET SQL_SAFE_UPDATES = 1;
+
+##########3 data cleaning  ###################3
+
+-- cancel orders have invoice_no starting with 'C'
+
+delete from orders
+where invoice_no like 'C%';    ## this removes all cancelled / returned orders so revenue & profit calculations are accurate.
+
+
+-- remove rows with 0 or negative quantity or price
+
+delete from orders
+where quantity <=0 or unit_price <= 0;
+
+select count(*) as total_rows,
+sum(revenue) as total_revenue
+from orders;
+
+
+
+###############  business analysis  #################
+
+
+-- top 10 products by revenue     ## shows  which product earns the most money
+
+select * from orders limit 3;
+
+select description, sum(revenue) as total_revenue
+from orders
+group by description
+order by total_revenue desc
+limit 10;
+
+-- top 10 customers by revenue    ## shows which customers bring the most revenue - useful for loyalty program 
+
+select customer_id, sum(revenue) as total_revenue
+from orders 
+group by customer_id
+order by total_revenue desc
+limit 10;
+
+
+-- revenue by country      ## helps management understand which countries are most profitable.
+
+select country, sum(revenue) as total_revenue
+from orders
+group by country
+order by total_revenue desc;
+
+
+-- total orders & average revenue per order     ## gives overall business performance summary.
+
+select count(*) as total_orders,
+	avg(revenue) as avg_revenue_per_order
+from orders;
